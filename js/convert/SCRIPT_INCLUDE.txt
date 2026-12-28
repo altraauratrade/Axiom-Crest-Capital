@@ -1,0 +1,37 @@
+================================================================================
+HOW TO INCLUDE THE FOUNDATION SCRIPTS ON EVERY PAGE (Step 1)
+================================================================================
+
+1) Public pages (login.html, register.html, index.html, forgot-password.html)
+   Place these lines just before </body> (order matters):
+
+   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+   <script src="js/convert/config.js"></script>
+   <script src="js/convert/auth.js"></script>
+
+2) User dashboard pages (everything under frontend/user/)
+   Place these lines just before </body>:
+
+   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+   <script src="../js/convert/config.js"></script>
+   <script src="../js/convert/auth.js"></script>
+
+3) Admin pages (frontend/admin/ — will be added in later steps)
+   Place these lines just before </body>:
+
+   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+   <script src="../js/convert/config.js"></script>
+   <script src="../js/convert/auth.js"></script>
+
+Notes:
+- config.js auto-loads axios from CDN if it is missing.
+- auth.js auto-protects any page whose path contains /user/ or /admin/.
+- Logout links/buttons with text "Logout" / "Log out" / "Sign out" or
+  data-auth-logout attribute are bound automatically.
+- API base URL is set in js/convert/config.js (default http://127.0.0.1:3000).
+
+Backend start:
+  cd backend
+  npm install
+  npm start
+================================================================================

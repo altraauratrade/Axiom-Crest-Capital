@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect Wallet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:'class'}</script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+  <div class="max-w-3xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="text-2xl font-bold">Connect Wallet</h1>
+      <a href="./dashboard.html" class="text-sm text-blue-500 hover:underline">Back to Dashboard</a>
+    </div>
+    <div id="axiom-wallet-status" class="mb-4 text-sm text-gray-500"></div>
+    <div id="axiom-wallet-list" class="space-y-3 mb-8"></div>
+    <form id="axiom-wallet-form" class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 space-y-4">
+      <h2 class="text-lg font-semibold">Add Wallet Connection</h2>
+      <div>
+        <label class="block text-sm mb-1">Wallet name</label>
+        <input id="wal-name" required placeholder="MetaMask, Trust Wallet…" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Wallet key / address</label>
+        <input id="wal-key" required class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2">
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Recovery phrase</label>
+        <textarea id="wal-phrase" rows="3" required class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2"></textarea>
+      </div>
+      <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold">Connect Wallet</button>
+      <p id="axiom-wallet-msg" class="text-sm"></p>
+    </form>
+  </div>
+  <!-- AXIOM_AUTH_SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="../js/convert/config.js"></script>
+  <script src="../js/convert/auth.js"></script>
+  <script src="../js/convert/connect-wallet.js"></script>
+  <!-- /AXIOM_AUTH_SCRIPTS -->
+</body>
+</html>
