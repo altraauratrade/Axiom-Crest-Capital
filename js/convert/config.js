@@ -13,7 +13,7 @@
   // const API_BASE_URL = 'https://legend-capital-markets-backend.onrender.com';
 
   // Local development (run: cd backend && npm install && npm start)
-  const API_BASE_URL = 'https://axiom-crest-capital.onrender.com';
+  const API_BASE_URL = 'https://axiom-rest-capital-backend.onrender.com';
 
   window.API_BASE_URL = API_BASE_URL;
 
