@@ -1,8 +1,20 @@
 /**
- * Axiom Crest Capital — User Dashboard (Project 2 UI)
- * Loads /user/dashboard + notifications and fills:
- * Account Balance, Total Profit, Total Deposit, Total Withdrawal, Bonus,
- * verification status, notifications badge/list, admin banner.
+ * Axiom Crest Capital — User Dashboard
+ * - Balance (nav, mobile, sidebar, main card)
+ * - Welcome name
+ * - Total Profit / Deposit / Withdrawal / Bonus
+ * - Notifications bell + list
+ * - Banner / KYC
+ * - Quick Trade form → same API as Live Markets (feature/trades)
+ *
+ * Numbers logic (from GET /user/dashboard):
+ * - Account Balance: user.account_bal (or user.balance) — set by deposits,
+ *   withdrawals, trades, investments, and admin top-up
+ * - Total Profit: overview.total_pnl = sum of closed trade profit_loss;
+ *   falls back to user.profit / user.roi (admin can top-up "Profit")
+ * - Total Deposit: sum of processed deposits (excludes loan repayments)
+ * - Total Withdrawal: sum of processed withdrawals
+ * - Bonus: user.bonus (admin can credit via top-up type Bonus)
  */
 (function () {
   'use strict';
@@ -26,6 +38,38 @@
   function setText(id, text) {
     var el = document.getElementById(id);
     if (el) el.textContent = text;
+  }
+
+  function setAllBalances(bal) {
+    setText('axiom-nav-balance', bal);
+    setText('axiom-side-balance', bal);
+    setText('axiom-mobile-balance', bal);
+    setText('balanceAmount', bal);
+    setText('hiddenBalance', bal);
+    setText('axiom-main-balance', bal);
+
+    // Any other explicit balance chips in header (mobile top bar)
+    document.querySelectorAll('[data-axiom-balance], #balanceAmount, #hiddenBalance').forEach(function (el) {
+      el.textContent = bal;
+    });
+
+    // Header "ACCOUNT BALANCE" card value if present without id
+    document.querySelectorAll('div, span, p').forEach(function (el) {
+      var t = (el.textContent || '').trim();
+      if (t !== 'ACCOUNT BALANCE' && t !== 'Account Balance') return;
+      var card = el.closest('div');
+      if (!card) return;
+      var val = card.parentElement && card.parentElement.querySelector('.font-bold, .text-lg, .text-xl, .text-2xl');
+      if (val && !val.id && !val.querySelector('svg') && val !== el) {
+        // only if it looks like a money display
+        var vt = (val.textContent || '').trim();
+        if (/^\$?[\d,]+\.?\d*$/.test(vt) || vt === '$0.00' || !val.id) {
+          if (!val.id || val.id.indexOf('axiom') === 0 || val.id === 'balanceAmount') {
+            val.textContent = bal;
+          }
+        }
+      }
+    });
   }
 
   function verificationLabel(status) {
@@ -55,80 +99,92 @@
     });
   }
 
+  function fillByLabel(label, value) {
+    var nodes = document.querySelectorAll('span, div, p, h2, h3, h4, label');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if ((el.textContent || '').trim() !== label) continue;
+      var card = el.closest('.rounded-2xl, .rounded-xl, .rounded-lg, [class*="col-span"]') || el.parentElement;
+      if (!card) continue;
+      var valueEl =
+        card.querySelector('[id^="axiom-stat-"]') ||
+        card.querySelector('h3 span') ||
+        card.querySelector('h3') ||
+        card.querySelector('.text-2xl, .text-3xl, .text-xl, .font-bold');
+      if (valueEl && !valueEl.querySelector('svg')) {
+        valueEl.textContent = value;
+      }
+      break;
+    }
+  }
+
   function applyUser(user, overview) {
     if (!user) return;
     var code = user.currency_code || 'USD';
-    var bal = money(user.account_bal != null ? user.account_bal : user.balance, code);
-    var profit = money(
-      overview && overview.total_pnl != null ? overview.total_pnl : user.profit != null ? user.profit : user.roi,
-      code
-    );
+
+    var balNum = user.account_bal != null ? user.account_bal : user.balance;
+    var bal = money(balNum, code);
+
+    // Profit: prefer overview trade PnL; else stored user.profit/roi (admin-adjustable)
+    var profitNum =
+      overview && overview.total_pnl != null
+        ? overview.total_pnl
+        : user.profit != null
+          ? user.profit
+          : user.roi;
+    var profit = money(profitNum, code);
+
     var deposited = money(overview && overview.deposited != null ? overview.deposited : 0, code);
     var withdrawn = money(overview && overview.withdrawn != null ? overview.withdrawn : 0, code);
     var bonus = money(user.bonus != null ? user.bonus : 0, code);
 
-    setText('axiom-nav-balance', bal);
-    setText('axiom-side-balance', bal);
+    setAllBalances(bal);
     setText('axiom-stat-profit', profit);
     setText('axiom-stat-deposit', deposited);
     setText('axiom-stat-withdrawal', withdrawn);
     setText('axiom-stat-bonus', bonus);
 
-    // Fallback: any remaining plain $0.00 near labels if IDs missed
     fillByLabel('Account Balance', bal);
     fillByLabel('Total Profit', profit);
     fillByLabel('Total Deposit', deposited);
     fillByLabel('Total Withdrawal', withdrawn);
     fillByLabel('Bonus', bonus);
 
-    var name = user.name || user.username || 'Trader';
+    var name = String(user.name || user.username || 'Trader').trim();
+    var initial = (name.charAt(0) || 'T').toUpperCase();
+
+    // Welcome heading only (page title) — not duplicated into the top bar
+    setText('axiom-welcome-name', name);
     setText('axiom-user-name', name);
 
-    // Profile dropdown / sidebar name nodes without icons
-    document.querySelectorAll('nav .font-medium, aside .font-medium, .relative .font-medium').forEach(function (el) {
-      if (el.id === 'axiom-user-name') return;
-      if (el.querySelector('svg,img,i')) return;
-      var t = (el.textContent || '').trim();
-      if (!t || t.length > 40) return;
-      if (/dashboard|settings|logout|deposit|withdraw|profile/i.test(t)) return;
-      // likely a name/email placeholder in profile menu
-      if (el.closest('[x-data*="dropdownOpen"]') || el.closest('.relative')) {
-        if (/@/.test(t) || t.split(' ').length <= 4) {
-          // keep email if it looks like email and we have user.email
-          if (/@/.test(t) && user.email) el.textContent = user.email;
-          else if (!/@/.test(t)) el.textContent = name;
-        }
-      }
+    // Named profile labels (sidebar + desktop dropdown). Nav button keeps
+    // name hidden on small screens via existing `hidden sm:block`.
+    document.querySelectorAll('.axiom-profile-name').forEach(function (el) {
+      el.textContent = name;
+    });
+    setText('axiom-side-name', name);
+    setText('axiom-dropdown-name', name);
+
+    // Avatar circles: first letter only (never full name)
+    setText('axiom-nav-avatar', initial);
+    setText('axiom-side-avatar', initial);
+
+    // Dropdown email line if present
+    document.querySelectorAll('#axiom-dropdown-name').forEach(function (el) {
+      var emailLine = el.parentElement && el.parentElement.parentElement
+        ? el.parentElement.parentElement.querySelector('.text-xs')
+        : null;
+      // leave "Trading Account" subtitle as-is
     });
 
-    // KYC status
     var kyc = document.getElementById('axiom-kyc-status');
     if (kyc) {
-      var label = verificationLabel(user.verificationStatus);
-      kyc.textContent = label;
+      kyc.textContent = verificationLabel(user.verificationStatus || user.account_verify);
       var wrap = kyc.closest('div.inline-flex') || kyc.parentElement;
-      if (wrap) wrap.className = verificationClasses(user.verificationStatus);
+      if (wrap) wrap.className = verificationClasses(user.verificationStatus || user.account_verify);
     }
 
     renderBanner(user);
-  }
-
-  function fillByLabel(label, value) {
-    var nodes = document.querySelectorAll('span, div, p, h3');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if ((el.textContent || '').trim() !== label) continue;
-      var card = el.closest('.rounded-2xl, .rounded-xl, .rounded-lg') || el.parentElement;
-      if (!card) continue;
-      var valueEl =
-        card.querySelector('[id^="axiom-stat-"]') ||
-        card.querySelector('h3 span') ||
-        card.querySelector('h3');
-      if (valueEl && !valueEl.querySelector('svg')) {
-        valueEl.textContent = value;
-      }
-      break;
-    }
   }
 
   function renderBanner(user) {
@@ -141,9 +197,8 @@
     var banner = user.dashboardBanner || {};
     var enabled = Boolean(banner.enabled) && String(banner.message || '').trim();
     var dismissed = Boolean(user.verificationBannerDismissed);
-
-    // Also show verification prompt if not verified and not dismissed
-    var status = String(user.verificationStatus || 'not_verified').toLowerCase();
+    var status = String(user.verificationStatus || user.account_verify || 'not_verified').toLowerCase();
+    if (status === 'not verified') status = 'not_verified';
     var showVerifyHint = status !== 'verified' && !dismissed;
 
     if (enabled) {
@@ -162,9 +217,7 @@
     } else if (showVerifyHint) {
       root.classList.remove('hidden');
       text.innerHTML =
-        'Your account is <strong>' +
-        verificationLabel(status) +
-        '</strong>. Complete verification to unlock full features. ' +
+        'Your account is <strong>Unverified</strong>. Complete verification to unlock full features. ' +
         '<a href="./verify-account.html" class="underline text-blue-400 hover:text-blue-300">Verify now</a>';
       inner.className =
         'rounded-xl border border-yellow-500/40 bg-yellow-500/10 text-yellow-100 px-4 py-3 text-sm flex items-start gap-3';
@@ -185,25 +238,18 @@
   }
 
   function updateNotifBadge(count) {
+    var n = Number(count) || 0;
     var badge = document.getElementById('axiom-notif-badge');
-    if (!badge) {
-      // fallback: first red rounded-full in notification button
-      var btn = document.querySelector('button[class*="relative"] svg.lucide-bell');
-      if (btn) {
-        badge = btn.parentElement && btn.parentElement.querySelector('span.absolute');
+    if (badge) {
+      if (n > 0) {
+        badge.style.display = '';
+        badge.textContent = String(n > 99 ? '99+' : n);
+      } else {
+        badge.style.display = 'none';
+        badge.textContent = '0';
       }
     }
-    if (!badge) return;
-    var n = Number(count) || 0;
-    if (n > 0) {
-      badge.style.display = '';
-      badge.textContent = String(n > 99 ? '99+' : n);
-    } else {
-      badge.style.display = 'none';
-      badge.textContent = '0';
-    }
 
-    // header count inside dropdown title if present
     document.querySelectorAll('h3').forEach(function (h) {
       if (!/Notifications/i.test(h.textContent || '')) return;
       var span = h.querySelector('span');
@@ -228,12 +274,20 @@
     }
   }
 
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function renderNotifications(list) {
     var container = document.getElementById('axiom-notif-list');
     if (!container) {
-      // find overflow-y-auto inside notification panel
-      document.querySelectorAll('[x-show*="notificationOpen"], [x-show="notificationOpen"]').forEach(function (panel) {
-        var scroll = panel.querySelector('.overflow-y-auto, .max-h-64, .max-h-80, .max-h-96');
+      document.querySelectorAll('[x-show="notificationOpen"]').forEach(function (panel) {
+        var scroll = panel.querySelector('.overflow-y-auto, .max-h-64, .max-h-80, .max-h-96, [class*="max-h-"]');
         if (scroll) container = scroll;
       });
     }
@@ -250,51 +304,50 @@
 
     list.forEach(function (n) {
       var a = document.createElement('a');
-      a.href = n.action_url || '#';
+      var href = n.action_url || n.url || '#';
+      // normalize absolute foreign urls to local
+      if (/apexassetshereroi|legend-capital/i.test(href)) {
+        href = '#';
+      }
+      a.href = href;
       a.className =
         'block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 border-b border-gray-100 dark:border-gray-700/50 transition-colors ' +
-        (n.read ? 'opacity-70' : '');
+        (n.read || n.read_at ? 'opacity-70' : '');
       a.innerHTML =
         '<div class="text-sm font-medium text-gray-900 dark:text-white">' +
         escapeHtml(n.title || 'Notification') +
         '</div>' +
         '<div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">' +
-        escapeHtml(n.message || '') +
+        escapeHtml(n.message || n.body || '') +
         '</div>' +
         '<div class="text-[11px] text-gray-400 mt-1">' +
-        escapeHtml(formatTime(n.time)) +
+        escapeHtml(formatTime(n.createdAt || n.time || n.created_at)) +
         '</div>';
+
       a.addEventListener('click', async function (ev) {
-        if (n.id && !n.read) {
+        if (!n.read && !n.read_at && n._id) {
           try {
             var client = await getClient();
             if (client) {
-              var res = await client.post('/user/dashboard/notifications/' + encodeURIComponent(n.id) + '/read');
+              var res = await client.post(
+                '/user/dashboard/notifications/' + encodeURIComponent(n._id || n.id) + '/read'
+              );
               if (res.data && res.data.unreadCount != null) updateNotifBadge(res.data.unreadCount);
             }
           } catch (_) {}
         }
-        if (!n.action_url || n.action_url === '#') ev.preventDefault();
+        if (!href || href === '#') ev.preventDefault();
       });
       container.appendChild(a);
     });
   }
 
-  function escapeHtml(value) {
-    return String(value || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
   async function loadNotifications(client) {
     try {
-      var res = await client.get('/user/dashboard/notifications', { params: { limit: 15 } });
+      var res = await client.get('/user/dashboard/notifications', { params: { limit: 20 } });
       var body = res.data || {};
       updateNotifBadge(body.unreadCount || 0);
-      renderNotifications(body.notifications || []);
+      renderNotifications(body.notifications || body.data || []);
     } catch (e) {
       try {
         var res2 = await client.get('/user/dashboard/notifications/unread');
@@ -303,8 +356,172 @@
         renderNotifications(body2.notifications || []);
       } catch (_) {
         updateNotifBadge(0);
+        renderNotifications([]);
       }
     }
+  }
+
+  function parseDurationMinutes(raw) {
+    var s = String(raw || '').trim();
+    var m = s.match(/(\d+)/);
+    if (!m) return 5;
+    var n = Number(m[1]);
+    if (/hour/i.test(s)) return n * 60;
+    if (/day/i.test(s)) return n * 60 * 24;
+    return n; // minutes
+  }
+
+  async function loadTradeAssets(client) {
+    var select = document.querySelector('#createTrade select[name="asset"], #createTrade select#asset, #createTrade select');
+    // Prefer select that has asset options - the one near asset-logo
+    var logo = document.getElementById('asset-logo-display');
+    if (logo) {
+      var form = document.getElementById('createTrade');
+      if (form) {
+        var sels = form.querySelectorAll('select');
+        for (var i = 0; i < sels.length; i++) {
+          if (sels[i].id === 'leverage' || sels[i].id === 'expire' || sels[i].name === 'leverage' || sels[i].name === 'expire') continue;
+          select = sels[i];
+          break;
+        }
+      }
+    }
+    if (!select) return;
+
+    try {
+      var res = await client.get('/user/dashboard/feature/assets', { params: { asset_class: 'all' } });
+      var assets = (res.data && (res.data.assets || res.data.data)) || [];
+      if (!assets.length) return;
+
+      // Keep existing options if many; prepend/ensure server assets
+      var existing = {};
+      Array.prototype.forEach.call(select.options, function (opt) {
+        existing[String(opt.value).toUpperCase()] = true;
+      });
+
+      assets.forEach(function (a) {
+        var sym = String(a.symbol || '').toUpperCase();
+        if (!sym || existing[sym]) return;
+        var opt = document.createElement('option');
+        opt.value = sym;
+        opt.textContent = (a.name ? a.name + ' (' + sym + ')' : sym);
+        opt.setAttribute('data-id', String(a._id || a.id || ''));
+        opt.setAttribute('data-price', String(a.price || 0));
+        opt.setAttribute('data-name', String(a.name || sym));
+        if (a.logo_url) opt.setAttribute('data-logo', a.logo_url);
+        select.appendChild(opt);
+        existing[sym] = true;
+      });
+
+      select.addEventListener('change', function () {
+        var opt = select.options[select.selectedIndex];
+        if (!opt) return;
+        var nameEl = document.getElementById('asset-name');
+        var logoEl = document.getElementById('asset-logo');
+        if (nameEl) nameEl.textContent = opt.getAttribute('data-name') || opt.textContent;
+        if (logoEl) {
+          var src = opt.getAttribute('data-logo') || '';
+          if (src) {
+            logoEl.src = src;
+            logoEl.classList.remove('hidden');
+          }
+        }
+      });
+    } catch (e) {
+      console.warn('Could not load trade assets', e);
+    }
+  }
+
+  function wireTradeForm(client) {
+    var form = document.getElementById('createTrade');
+    if (!form || form.__axiomTradeBound) return;
+    form.__axiomTradeBound = true;
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      var amountEl = form.querySelector('#IAmount, [name="amount"]');
+      var leverageEl = form.querySelector('#leverage, [name="leverage"]');
+      var expireEl = form.querySelector('#expire, [name="expire"]');
+      var assetSel = null;
+      form.querySelectorAll('select').forEach(function (s) {
+        if (s.id === 'leverage' || s.id === 'expire' || s.name === 'leverage' || s.name === 'expire') return;
+        if (!assetSel) assetSel = s;
+      });
+
+      var amount = Number(amountEl && amountEl.value);
+      var leverage = Number(leverageEl && leverageEl.value) || 1;
+      var duration = parseDurationMinutes(expireEl && expireEl.value);
+      var symbol = assetSel ? String(assetSel.value || '').trim() : '';
+      var assetId = '';
+      var entry = 0;
+      if (assetSel && assetSel.selectedOptions && assetSel.selectedOptions[0]) {
+        assetId = assetSel.selectedOptions[0].getAttribute('data-id') || '';
+        entry = Number(assetSel.selectedOptions[0].getAttribute('data-price') || 0);
+      }
+
+      // Which button was used
+      var action = 'BUY';
+      var submitter = e.submitter;
+      if (submitter && submitter.value) {
+        action = String(submitter.value).toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
+      } else if (document.activeElement && document.activeElement.name === 'order_type') {
+        action = String(document.activeElement.value || 'BUY').toUpperCase();
+      }
+
+      if (!symbol) {
+        if (window.Swal) Swal.fire({ icon: 'error', title: 'Select an asset' });
+        else alert('Select an asset');
+        return;
+      }
+      if (!(amount > 0)) {
+        if (window.Swal) Swal.fire({ icon: 'error', title: 'Enter a valid amount' });
+        else alert('Enter a valid amount');
+        return;
+      }
+
+      var btns = form.querySelectorAll('button[type="submit"]');
+      btns.forEach(function (b) { b.disabled = true; });
+
+      try {
+        var payload = {
+          symbol: symbol,
+          trading_asset_id: assetId || undefined,
+          amount: amount,
+          action: action,
+          leverage: leverage,
+          duration: duration,
+          trade_type: 'Binary',
+          entry_price: entry || undefined
+        };
+        var res = await client.post('/user/dashboard/feature/trades', payload);
+        var body = res.data || {};
+        if (body.success === false) {
+          if (window.Swal) Swal.fire({ icon: 'error', title: 'Trade failed', text: body.message || '' });
+          else alert(body.message || 'Trade failed');
+          return;
+        }
+        if (window.Swal) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Trade opened',
+            text: body.message || action + ' order placed',
+            timer: 2000,
+            showConfirmButton: false
+          });
+        } else {
+          alert(body.message || 'Trade opened');
+        }
+        // Refresh balances after trade
+        await loadDashboard();
+      } catch (err) {
+        var data = (err && err.response && err.response.data) || {};
+        if (window.Swal) Swal.fire({ icon: 'error', title: 'Trade failed', text: data.message || err.message || '' });
+        else alert(data.message || err.message || 'Trade failed');
+      } finally {
+        btns.forEach(function (b) { b.disabled = false; });
+      }
+    });
   }
 
   async function loadDashboard() {
@@ -314,7 +531,6 @@
       return;
     }
 
-    // Ensure auth
     try {
       if (typeof window.requireAuthPage === 'function') {
         var ok = await window.requireAuthPage();
@@ -344,6 +560,8 @@
     }
 
     await loadNotifications(client);
+    await loadTradeAssets(client);
+    wireTradeForm(client);
   }
 
   function onReady(fn) {
