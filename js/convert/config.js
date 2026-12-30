@@ -1,15 +1,19 @@
 /**
- * Axiom Crest Capital — API client
+ * Axiom Crest Capital — API client for TWO-REPO Render deploy
+ * Frontend = Static Site | Backend = Web Service
  *
- * Production (Render): uses your backend service URL.
- * Local: http://127.0.0.1:3000
- *
- * Override anytime (before this script, or via meta tag):
- *   <meta name="axiom-api-base" content="https://YOUR-BACKEND.onrender.com">
- *   window.AXIOM_API_BASE_URL = 'https://YOUR-BACKEND.onrender.com';
+ * 1) Set PRODUCTION_API_BASE to your backend Web Service URL (no trailing slash).
+ * 2) Redeploy the STATIC frontend after changing this file.
+ * 3) On the backend service set FRONTEND_URL to your static site URL.
  */
 (function () {
   'use strict';
+
+  // ========== SET YOUR RENDER BACKEND URL HERE ==========
+  // Example: 'https://axiom-crest-api.onrender.com'
+  // Copy it from Render → Backend service → URL
+  var PRODUCTION_API_BASE = 'https://axiom-rest-capital-backend.onrender.com';
+  // =====================================================
 
   function stripSlash(url) {
     return String(url || '').trim().replace(/\/$/, '');
@@ -27,26 +31,35 @@
       return stripSlash(window.AXIOM_API_BASE_URL);
     }
 
+    try {
+      var stored = localStorage.getItem('AXIOM_API_BASE_URL');
+      if (stored && stored.trim()) return stripSlash(stored);
+    } catch (_) {}
+
     var host = '';
     try {
       host = String(window.location.hostname || '');
     } catch (_) {}
 
-    // Local static servers (Live Server, etc.)
     if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0') {
       return 'http://127.0.0.1:3000';
     }
 
-    // ---- PRODUCTION backend on Render ----
-    // If your backend service URL is different, set FRONTEND meta or AXIOM_API_BASE_URL.
-    return 'https://axiom-crest-capital.onrender.com';
+    var prod = stripSlash(PRODUCTION_API_BASE);
+    if (!prod || /REPLACE-WITH-YOUR-BACKEND/i.test(prod)) {
+      console.error(
+        '[Axiom] PRODUCTION_API_BASE is not set in config.js. ' +
+          'Set it to your Render backend Web Service URL, then redeploy the frontend.'
+      );
+      return '';
+    }
+    return prod;
   }
 
   var API_BASE_URL = resolveApiBaseUrl();
   window.API_BASE_URL = API_BASE_URL;
-
   try {
-    console.info('[Axiom] API_BASE_URL =', API_BASE_URL);
+    console.info('[Axiom] API_BASE_URL =', API_BASE_URL || '(MISSING — set PRODUCTION_API_BASE in config.js)');
   } catch (_) {}
 
   function ensureAxios(callback) {
@@ -74,11 +87,17 @@
       window.api = null;
       return null;
     }
+    if (!API_BASE_URL) {
+      console.error('[Axiom] No API_BASE_URL — login will fail until config.js is set');
+      window.api = null;
+      window.dispatchEvent(new Event('api-ready'));
+      return null;
+    }
 
     var client = axios.create({
       baseURL: API_BASE_URL,
       withCredentials: true,
-      timeout: 30000,
+      timeout: 45000,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json'
@@ -114,14 +133,12 @@
               return Promise.reject(err);
             }
           } catch (_) {}
-
           try {
             localStorage.removeItem('user');
             localStorage.removeItem('token');
             localStorage.removeItem('jwt_token');
             localStorage.removeItem('authToken');
           } catch (_) {}
-
           var path = window.location.pathname || '';
           var isAuthPage =
             /login\.html$|register\.html$|forgot-password\.html$|reset-password\.html$|admin-login\.html$/i.test(
@@ -143,14 +160,9 @@
     return client;
   }
 
-  /**
-   * Wait until window.api is ready (max ms).
-   */
   window.waitForApi = function (ms) {
-    var timeout = typeof ms === 'number' ? ms : 12000;
-    if (window.api) {
-      return Promise.resolve(window.api);
-    }
+    var timeout = typeof ms === 'number' ? ms : 15000;
+    if (window.api) return Promise.resolve(window.api);
     return new Promise(function (resolve) {
       var done = false;
       function finish(val) {
