@@ -124,7 +124,7 @@
       try {
         var client = await getClient();
         if (!client) {
-          showAlert('error', 'API client not ready. Check that the backend is running.');
+          showAlert('error', 'API client not ready. Backend URL: ' + (window.API_BASE_URL || '(unset)') + '. Confirm config.js points at your Render backend and that the service is live.');
           return;
         }
         var response = await client.post('/auth/login', {
