@@ -114,6 +114,29 @@
         if (token) {
           config.headers.Authorization = 'Bearer ' + token;
         }
+        // FormData must use multipart boundary set by the browser — never application/json
+        var isFD =
+          (typeof FormData !== 'undefined' && config.data instanceof FormData) ||
+          (config.data && config.data.constructor && config.data.constructor.name === 'FormData');
+        if (isFD) {
+          if (config.headers) {
+            if (typeof config.headers.delete === 'function') {
+              config.headers.delete('Content-Type');
+              config.headers.delete('content-type');
+            } else {
+              delete config.headers['Content-Type'];
+              delete config.headers['content-type'];
+              if (config.headers.common) {
+                delete config.headers.common['Content-Type'];
+                delete config.headers.common['content-type'];
+              }
+              if (config.headers.post) {
+                delete config.headers.post['Content-Type'];
+                delete config.headers.post['content-type'];
+              }
+            }
+          }
+        }
         return config;
       },
       function (err) {

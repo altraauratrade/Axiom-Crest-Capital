@@ -147,7 +147,7 @@
       <!-- Left Section: Logo & Quick Market Info -->
       <div class="flex items-center space-x-4">
         <!-- Logo -->
-        <a href="https://apexassetshereroi.com/dashboard" class="flex items-center space-x-3 group">
+        <a href="./dashboard.html" class="flex items-center space-x-3 group">
           <img src="https://apexassetshereroi.com/storage/app/public/photos/pw2cE8OWEJIixeEgHds9fSU9BkH7OBi8tOrBfPpE.png" class="h-8 w-auto" alt="Logo">
           <div class="hidden sm:block">
             <span class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
@@ -180,9 +180,7 @@
       <div class="hidden md:flex items-center space-x-6">
         <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-4 py-2 rounded-lg border border-blue-100 dark:border-blue-800">
           <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Account Balance</div>
-          <div class="text-lg font-bold text-gray-900 dark:text-white">
-            $0.00
-          </div>
+          <div id="axiom-nav-balance" class="text-lg font-bold text-gray-900 dark:text-white">$0.00</div>
         </div>
       </div>
 
@@ -199,15 +197,15 @@
 
           <div x-show="quickActionsOpen" @click.away="quickActionsOpen = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20" style="display: none;">
             <div class="p-2">
-              <a href="https://apexassetshereroi.com/dashboard/deposits" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+              <a href="./deposits.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus-circle" aria-hidden="true" class="lucide lucide-plus-circle w-4 h-4 mr-3 text-green-500"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
                 Deposit Funds
               </a>
-              <a href="https://apexassetshereroi.com/dashboard/withdrawals" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+              <a href="./withdrawals.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus-circle" aria-hidden="true" class="lucide lucide-minus-circle w-4 h-4 mr-3 text-red-500"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></svg>
                 Withdraw
               </a>
-              <a href="https://apexassetshereroi.com/dashboard/trade" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+              <a href="./dashboard.html/trade" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trending-up" aria-hidden="true" class="lucide lucide-trending-up w-4 h-4 mr-3 text-blue-500"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>
                 Trade Markets
               </a>
@@ -215,152 +213,42 @@
           </div>
         </div>
 
-        <!-- Notifications -->
-        <div class="relative" x-data="{ notificationOpen: false }">
-          <button @click="notificationOpen = !notificationOpen" class="relative p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bell" aria-hidden="true" class="lucide lucide-bell w-5 h-5"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
-                                        <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-xs font-medium text-white bg-red-500 rounded-full px-1 border-2 border-white dark:border-gray-900">
-                    1
-                </span>
-                      </button>
-
-          <div x-show="notificationOpen" @click.away="notificationOpen = false" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="absolute right-0 sm:right-0 sm:left-auto left-1/2 sm:transform-none transform -translate-x-1/2 mt-2 w-80 max-w-[90vw] bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20" style="display: none;">
-            <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-              <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-                Notifications
-                                  <span class="ml-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 bg-red-500 rounded-full">
-                    1
-                  </span>
-                              </h3>
-              
+        <!-- Notifications (visible on all screen sizes) -->
+        <div class="relative flex-shrink-0" x-data="{ notificationOpen: false }">
+          <button type="button" @click="notificationOpen = !notificationOpen"
+            class="relative p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200"
+            aria-label="Notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lucide lucide-bell w-5 h-5">
+              <path d="M10.268 21a2 2 0 0 0 3.464 0"></path>
+              <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path>
+            </svg>
+            <span id="axiom-notif-badge" class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-xs font-medium text-white bg-red-500 rounded-full px-1 border-2 border-white dark:border-gray-900" style="display:none">0</span>
+          </button>
+          <div x-show="notificationOpen" @click.away="notificationOpen = false"
+            class="absolute right-0 mt-2 w-80 max-w-[90vw] bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50" style="display: none;">
+            <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
             </div>
-
-            <div class="max-h-[60vh] overflow-y-auto">
-              
-                              <a href="https://apexassetshereroi.com/notifications/265" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <div class="px-4 py-3 bg-blue-50 dark:bg-blue-900/10">
-                    <div class="flex items-start">
-                      <div class="flex-shrink-0 mt-0.5">
-                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" class="lucide lucide-info w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                        </span>
-                      </div>
-                      <div class="ml-3 w-0 flex-1">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold">
-                          New Login
-                        </p>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-                          New login detected from IP: 105.112.224.126 on iPhone - Safari at 2026-12-29 09:41:04
-                        </p>
-                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-                          3 minutes ago
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-                              <a href="https://apexassetshereroi.com/notifications/259" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <div class="px-4 py-3 ">
-                    <div class="flex items-start">
-                      <div class="flex-shrink-0 mt-0.5">
-                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" class="lucide lucide-info w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                        </span>
-                      </div>
-                      <div class="ml-3 w-0 flex-1">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white ">
-                          New Login
-                        </p>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-                          New login detected from IP: 105.112.224.126 on iPhone - Safari at 2026-12-29 07:14:27
-                        </p>
-                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-                          2 hours ago
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-                              <a href="https://apexassetshereroi.com/notifications/256" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <div class="px-4 py-3 ">
-                    <div class="flex items-start">
-                      <div class="flex-shrink-0 mt-0.5">
-                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" class="lucide lucide-info w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                        </span>
-                      </div>
-                      <div class="ml-3 w-0 flex-1">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white ">
-                          New Login
-                        </p>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-                          New login detected from IP: 105.112.224.126 on WebKit - Chrome at 2026-12-29 06:49:43
-                        </p>
-                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-                          2 hours ago
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-                              <a href="https://apexassetshereroi.com/notifications/247" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <div class="px-4 py-3 ">
-                    <div class="flex items-start">
-                      <div class="flex-shrink-0 mt-0.5">
-                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" class="lucide lucide-info w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                        </span>
-                      </div>
-                      <div class="ml-3 w-0 flex-1">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white ">
-                          New Login
-                        </p>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-                          New login detected from IP: 105.117.25.244 on WebKit - Chrome at 2026-12-27 11:17:56
-                        </p>
-                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-                          1 day ago
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-                              <a href="https://apexassetshereroi.com/notifications/244" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <div class="px-4 py-3 ">
-                    <div class="flex items-start">
-                      <div class="flex-shrink-0 mt-0.5">
-                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" class="lucide lucide-info w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                        </span>
-                      </div>
-                      <div class="ml-3 w-0 flex-1">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white ">
-                          New Login
-                        </p>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-                          New login detected from IP: 105.117.1.7 on WebKit - Chrome at 2026-12-26 13:46:25
-                        </p>
-                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-                          2 days ago
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-                          </div>
-
-                          <div class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 text-center">
-                <a href="https://apexassetshereroi.com/notifications" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">View all notifications</a>
-              </div>
-                      </div>
+            <div id="axiom-notif-list" class="max-h-[60vh] overflow-y-auto"></div>
+          </div>
         </div>
-
-        <!-- Dark Mode Toggle -->
-        <button x-data="{ darkMode: localStorage.getItem('theme') === 'dark' }" @click="darkMode = !darkMode; localStorage.setItem('theme', darkMode ? 'dark' : 'light'); document.documentElement.classList.toggle('dark', darkMode)" class="p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200" :aria-pressed="darkMode" aria-pressed="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sun" aria-hidden="true" x-show="!darkMode" class="lucide lucide-sun w-5 h-5" style="display: none;"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="moon" aria-hidden="true" x-show="darkMode" class="lucide lucide-moon w-5 h-5"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>
+        <button type="button" id="axiom-theme-toggle"
+          x-data="{ darkMode: document.documentElement.classList.contains('dark') || localStorage.getItem('theme') === 'dark' }"
+          x-init="darkMode = document.documentElement.classList.contains('dark') || localStorage.getItem('theme') === 'dark'; $watch('darkMode', v => { localStorage.setItem('theme', v ? 'dark' : 'light'); document.documentElement.classList.toggle('dark', v); })"
+          @click="darkMode = !darkMode"
+          class="flex-shrink-0 p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200"
+          aria-label="Toggle theme">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lucide lucide-sun w-5 h-5" x-show="!darkMode">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lucide lucide-moon w-5 h-5" x-show="darkMode">
+            <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>
+          </svg>
         </button>
-
         <!-- Language Translator (Desktop) -->
        
 
@@ -368,13 +256,9 @@
         <div class="relative" x-data="{ dropdownOpen: false }">
           <button @click="dropdownOpen = !dropdownOpen" class="flex items-center space-x-3 px-2 py-2 text-sm rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 focus:outline-none">
             <div class="flex items-center space-x-2">
-              <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-medium">
-                P
-              </div>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-medium"><span id="axiom-nav-avatar">T</span></div>
               <div class="hidden sm:block text-left">
-                <div class="text-sm font-medium text-gray-900 dark:text-white truncate max-w-[120px]">
-                  Pius dev
-                </div>
+                <div class="text-sm font-medium text-gray-900 dark:text-white truncate max-w-[120px]"><span class="axiom-profile-name">Trader</span></div>
                 <div class="text-xs text-gray-500 dark:text-gray-400">
                   Trading Account
                 </div>
@@ -392,9 +276,7 @@
                   P
                 </div>
                 <div>
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">
-                    Pius dev
-                  </div>
+                  <div class="text-sm font-medium text-gray-900 dark:text-white"><span id="axiom-dropdown-name" class="axiom-profile-name">Trader</span></div>
                   <div class="text-xs text-gray-500 dark:text-gray-400">
                     $0.00
                   </div>
@@ -404,20 +286,20 @@
 
             <!-- Menu Items -->
             <div class="p-2">
-              <a href="https://apexassetshereroi.com/dashboard/account-settings" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+              <a href="./account-settings.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user" aria-hidden="true" class="lucide lucide-user w-4 h-4 mr-3"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 Profile Settings
               </a>
-              <a href="https://apexassetshereroi.com/dashboard/accounthistory" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+              <a href="./accounthistory.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="receipt" aria-hidden="true" class="lucide lucide-receipt w-4 h-4 mr-3"><path d="M12 17V7"></path><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg>
                 Account History
               </a>
-              <a href="https://apexassetshereroi.com/dashboard/support" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+              <a href="./support.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="help-circle" aria-hidden="true" class="lucide lucide-help-circle w-4 h-4 mr-3"><circle cx="12" cy="12" r="10"></circle><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"></path><path d="M12 17h.01"></path></svg>
                 Support Center
               </a>
               <div class="border-t border-gray-200 dark:border-gray-600 my-2"></div>
-              <form method="POST" action="https://apexassetshereroi.com/logout">
+              <form method="POST" action="#">
                 <input type="hidden" name="_token" value="IUN7lPVwYBQR6V3tGIxA2iAIWCbTsRYZcsN3VcpU">                <button type="submit" class="w-full flex items-center px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="log-out" aria-hidden="true" class="lucide lucide-log-out w-4 h-4 mr-3"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg>
                   Sign Out
@@ -455,8 +337,7 @@
       </div>
       <div class="md:hidden">
         <div class="text-gray-500 dark:text-gray-400">Balance:</div>
-        <div class="font-semibold text-gray-900 dark:text-white">
-          $0.00
+        <div class="font-semibold text-gray-900 dark:text-white"><span id="axiom-mobile-balance">$0.00</span>
         </div>
       </div>
     </div>
@@ -476,17 +357,13 @@
         <div class="flex items-center gap-4">
             <div class="relative">
 
-<div class="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 text-lg font-medium mx-auto mb-3">
-    P
-</div>
+<div class="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 text-lg font-medium mx-auto mb-3"><span id="axiom-side-avatar">T</span></div>
                 <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
             </div>
             <div class="flex-1 min-w-0">
-                <h2 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                    Pius dev
-                </h2>
+                <h2 class="text-sm font-semibold text-gray-900 dark:text-white truncate"><span id="axiom-side-name" class="axiom-profile-name">Trader</span></h2>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    Account Balance: $0.00
+                    Account Balance: <span id="axiom-side-balance">$0.00</span>
                 </p>
             </div>
         </div>
@@ -517,13 +394,13 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-dashboard" aria-hidden="true" class="lucide lucide-layout-dashboard w-5 h-5 mr-3"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
                         Dashboard
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/accounthistory" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./accounthistory.html" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="receipt" aria-hidden="true" class="lucide lucide-receipt w-5 h-5 mr-3"><path d="M12 17V7"></path><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></svg>
                         Account Statement
                     </a>
@@ -539,19 +416,19 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/buy-plan" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html/buy-plan" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="target" aria-hidden="true" class="lucide lucide-target w-5 h-5 mr-3"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
                         Investment Plans
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/myplans/All" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html/myplans/All" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pie-chart" aria-hidden="true" class="lucide lucide-pie-chart w-5 h-5 mr-3"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"></path><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path></svg>
                         My Portfolio
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/tradinghistory" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html/tradinghistory" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="activity" aria-hidden="true" class="lucide lucide-activity w-5 h-5 mr-3"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg>
                         Performance History
                     </a>
@@ -567,7 +444,7 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/trade" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html/trade" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="candlestick-chart" aria-hidden="true" class="lucide lucide-candlestick-chart w-5 h-5 mr-3"><path d="M9 5v4"></path><rect width="4" height="6" x="7" y="9" rx="1"></rect><path d="M9 15v2"></path><path d="M17 3v2"></path><rect width="4" height="8" x="15" y="5" rx="1"></rect><path d="M17 13v3"></path><path d="M3 3v16a2 2 0 0 0 2 2h16"></path></svg>
                         Live Markets
                         <span class="ml-auto flex items-center px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-green-500 to-green-600 rounded-full">
@@ -580,7 +457,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/copy/dashboard" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html/copy/dashboard" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users-2" aria-hidden="true" class="lucide lucide-users-2 w-5 h-5 mr-3"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></svg>
                         Copy Trading
                         <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-purple-500 to-purple-600 rounded-full">Pro</span>
@@ -590,7 +467,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/bot-trading" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html/bot-trading" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bot" aria-hidden="true" class="lucide lucide-bot w-5 h-5 mr-3"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
                         AI Trading Bots
                         <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-blue-500 to-blue-600 rounded-full">AI</span>
@@ -612,7 +489,7 @@
             <ul class="space-y-1">
                 <!---->
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/signal" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./dashboard.html/signal" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="zap" aria-hidden="true" class="lucide lucide-zap w-5 h-5 mr-3"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"></path></svg>
                         Premium Signals
                         <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-yellow-500 to-orange-600 rounded-full">Premium</span>
@@ -632,19 +509,19 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/deposits" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./deposits.html" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus-circle" aria-hidden="true" class="lucide lucide-plus-circle w-5 h-5 mr-3"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
                         Deposit Funds
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/withdrawals" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./withdrawals.html" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus-circle" aria-hidden="true" class="lucide lucide-minus-circle w-5 h-5 mr-3"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></svg>
                         Withdraw Funds
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/transfer-funds" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./transfer-funds.html" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-left-right" aria-hidden="true" class="lucide lucide-arrow-left-right w-5 h-5 mr-3"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>
                         Internal Transfer
                     </a>
@@ -661,7 +538,7 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/loan" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./loan.html" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-plus" aria-hidden="true" class="lucide lucide-file-plus w-5 h-5 mr-3"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M9 15h6"></path><path d="M12 18v-6"></path></svg>
                         Apply for Credit
                         <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-green-500 to-green-600 rounded-full">Fast</span>
@@ -671,7 +548,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/viewloan" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./viewloan.html" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-text" aria-hidden="true" class="lucide lucide-file-text w-5 h-5 mr-3"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                         Credit History
                         <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
@@ -689,7 +566,7 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/account-settings" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./account-settings.html" class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user" aria-hidden="true" class="lucide lucide-user w-5 h-5 mr-3"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                         Profile Settings
                     </a>
@@ -713,7 +590,7 @@
                                                                     <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
                                         Complete your identity verification to unlock full trading features
                                     </p>
-                                    <a href="https://apexassetshereroi.com/dashboard/verify-account" class="inline-flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
+                                    <a href="./verify-account.html" class="inline-flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" class="lucide lucide-shield-check w-4 h-4"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
                                         <span>Verify Now</span>
                                     </a>
@@ -731,7 +608,7 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/referuser" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./referuser.html" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" aria-hidden="true" class="lucide lucide-users w-5 h-5 mr-3"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
                         Referral Program
                         <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full">5%</span>
@@ -751,7 +628,7 @@
             </div>
             <ul class="space-y-1">
                 <li>
-                    <a href="https://apexassetshereroi.com/dashboard/support" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                    <a href="./support.html" class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="headphones" aria-hidden="true" class="lucide lucide-headphones w-5 h-5 mr-3"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path></svg>
                         Support Center
                         <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
@@ -766,7 +643,7 @@
             <div class="mt-6 p-4 border-t border-gray-200 dark:border-gray-700">
                 <!-- Language Translator (Mobile/Sidebar) -->
                 
-                <form method="POST" action="https://apexassetshereroi.com/logout">
+                <form method="POST" action="#">
                     <input type="hidden" name="_token" value="IUN7lPVwYBQR6V3tGIxA2iAIWCbTsRYZcsN3VcpU">                    <button type="submit" class="flex items-center w-full px-3 py-2 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/50 transition-colors duration-150">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="log-out" aria-hidden="true" class="lucide lucide-log-out w-5 h-5 mr-3"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg>
                         <span>Sign Out</span>
@@ -812,6 +689,9 @@
                 Secure Verification Process
             </div>
             <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Account Verification</h1>
+<div id="axiom-kyc-status" class="mt-3 text-sm text-gray-600 dark:text-gray-300">Current status: <strong>…</strong></div>
+<p id="axiom-kyc-msg" class="mt-2 text-sm"></p>
+
             <p class="text-gray-400 text-sm sm:text-base max-w-2xl mx-auto">
                 Complete your KYC verification to unlock full trading features and ensure account security
             </p>
@@ -879,7 +759,7 @@
         </div>
 
         <!-- Form Content -->
-        <form action="https://apexassetshereroi.com/dashboard/verifyaccount" method="POST" enctype="multipart/form-data" x-on:submit="isSubmitting = true" class="p-4 sm:p-6">
+        <form action="#" method="POST" enctype="multipart/form-data" x-on:submit="isSubmitting = true" class="p-4 sm:p-6" id="axiom-kyc-form" data-axiom="kyc">
             <input type="hidden" name="_token" value="IUN7lPVwYBQR6V3tGIxA2iAIWCbTsRYZcsN3VcpU">
             <!-- Step 1: Personal Details -->
             <div x-show="currentStep === 1" x-transition="">
@@ -1155,7 +1035,7 @@
                             Front Side <span class="text-red-400">*</span>
                         </label>
                         <div class="relative">
-                            <input type="file" name="frontimg" required="" accept="image/*" @change="frontPreview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                            <input type="file" name="frontimg" required="" accept="image/*" @change="frontPreview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" id="kyc-front">
                             <div class="border-2 border-dashed border-gray-600 rounded-xl p-6 text-center bg-gray-800 hover:bg-gray-750 hover:border-blue-500 transition-all">
                                 <div x-show="!frontPreview">
                                     <svg class="w-12 h-12 mx-auto mb-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1178,7 +1058,7 @@
                             Back Side <span class="text-red-400">*</span>
                         </label>
                         <div class="relative">
-                            <input type="file" name="backimg" required="" accept="image/*" @change="backPreview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                            <input type="file" name="backimg" required="" accept="image/*" @change="backPreview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" id="kyc-back">
                             <div class="border-2 border-dashed border-gray-600 rounded-xl p-6 text-center bg-gray-800 hover:bg-gray-750 hover:border-blue-500 transition-all">
                                 <div x-show="!backPreview">
                                     <svg class="w-12 h-12 mx-auto mb-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1395,7 +1275,7 @@
       <span class="text-xs mt-1 text-gray-500 group-hover:text-blue-600">Language</span>
     </div>
 
-    <a href="https://apexassetshereroi.com/dashboard/deposits" class="group flex flex-col items-center relative">
+    <a href="./deposits.html" class="group flex flex-col items-center relative">
       <div class="p-2 rounded-xl transition-all duration-300 ease-out
                   hover:bg-gray-100 dark:hover:bg-gray-800">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="banknote" aria-hidden="true" class="lucide lucide-banknote w-6 h-6 text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400 transition-colors duration-300"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
@@ -1405,7 +1285,7 @@
             transition-colors duration-300">Deposit</span>
     </a>
 
-    <a href="https://apexassetshereroi.com/dashboard/account-settings" class="group flex flex-col items-center relative">
+    <a href="./account-settings.html" class="group flex flex-col items-center relative">
       <div class="p-2 rounded-xl transition-all duration-300 ease-out
                   hover:bg-gray-100 dark:hover:bg-gray-800">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user" aria-hidden="true" class="lucide lucide-user w-6 h-6 text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400 transition-colors duration-300"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -1429,7 +1309,7 @@
       <span class="absolute w-full h-full rounded-full bg-blue-500 animate-ping opacity-20"></span>
     </button>
 
-<a href="https://apexassetshereroi.com/dashboard/support" class="flex flex-col items-center
+<a href="./support.html" class="flex flex-col items-center
           text-gray-500
           hover:text-blue-600">
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="life-buoy" aria-hidden="true" class="lucide lucide-life-buoy w-6 h-6"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path><circle cx="12" cy="12" r="4"></circle></svg>
@@ -1438,7 +1318,7 @@
 
 
 
-   <a href="https://apexassetshereroi.com/dashboard" class="flex flex-col items-center
+   <a href="./dashboard.html" class="flex flex-col items-center
           text-gray-500 hover:text-blue-600">
  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="home" aria-hidden="true" class="lucide lucide-home w-6 h-6 transition-colors duration-200"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
   <span class="text-xs mt-1">Home</span>
@@ -1458,7 +1338,7 @@
 
       <!-- Quick Actions Grid -->
       <div class="grid grid-cols-2 gap-4 mb-6">
-        <a href="https://apexassetshereroi.com/dashboard/buy-plan" class="flex flex-col items-center p-4 rounded-xl
+        <a href="./dashboard.html/buy-plan" class="flex flex-col items-center p-4 rounded-xl
                   bg-gray-800 border border-gray-700
                   hover:bg-gray-700 hover:shadow-lg hover:scale-105 transition-all duration-300
                   group">
@@ -1466,7 +1346,7 @@
           <span class="text-sm font-medium text-gray-200">Invest</span>
         </a>
 
-        <a href="https://apexassetshereroi.com/dashboard/withdrawals" class="flex flex-col items-center p-4 rounded-xl
+        <a href="./withdrawals.html" class="flex flex-col items-center p-4 rounded-xl
                   bg-gray-800 border border-gray-700
                   hover:bg-gray-700 hover:shadow-lg hover:scale-105 transition-all duration-300
                   group">
@@ -1477,7 +1357,7 @@
 
       <!-- Menu Links -->
       <div class="space-y-2">
-        <a href="https://apexassetshereroi.com/dashboard/copy/dashboard" class="flex items-center p-3 rounded-lg text-gray-100
+        <a href="./dashboard.html/copy/dashboard" class="flex items-center p-3 rounded-lg text-gray-100
                           hover:bg-gray-800
                           transition-colors duration-200 group">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-5 h-5 mr-3 text-blue-400 group-hover:scale-110 transition-transform duration-300"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
@@ -1485,7 +1365,7 @@
           <!--<span class="ml-auto text-xs font-bold text-green-400">New</span>-->
         </a>
 
-        <a href="https://apexassetshereroi.com/dashboard/transfer-funds" class="flex items-center p-3 rounded-lg text-gray-100
+        <a href="./transfer-funds.html" class="flex items-center p-3 rounded-lg text-gray-100
                           hover:bg-gray-800
                           transition-colors duration-200 group">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-ccw" aria-hidden="true" class="lucide lucide-refresh-ccw w-5 h-5 mr-3 text-purple-400 group-hover:rotate-180 transition-transform duration-500"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
@@ -1502,14 +1382,14 @@
           <span class="ml-auto text-xs font-bold text-orange-400">+5%</span>
         </a>
 
-        <a href="https://apexassetshereroi.com/dashboard/support" class="flex items-center p-3 rounded-lg text-gray-100
+        <a href="./support.html" class="flex items-center p-3 rounded-lg text-gray-100
                                                hover:bg-gray-800
                                                transition-colors duration-200 group">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="life-buoy" aria-hidden="true" class="lucide lucide-life-buoy w-5 h-5 mr-3 text-cyan-400 group-hover:scale-110 transition-transform duration-300"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path><circle cx="12" cy="12" r="4"></circle></svg>
           <span class="font-medium">Support</span>
         </a>
 
-        <a href="https://apexassetshereroi.com/dashboard/bot-trading" class="flex items-center p-3 rounded-lg text-gray-100
+        <a href="./dashboard.html/bot-trading" class="flex items-center p-3 rounded-lg text-gray-100
                           hover:bg-gray-800
                           transition-colors duration-200 group">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="newspaper" aria-hidden="true" class="lucide lucide-newspaper w-5 h-5 mr-3 text-indigo-400 group-hover:scale-110 transition-transform duration-300"><path d="M15 18h-5"></path><path d="M18 14h-8"></path><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"></path><rect width="8" height="4" x="10" y="6" rx="1"></rect></svg>
@@ -1630,4 +1510,9 @@ document.addEventListener('alpine:init', () => {
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;9cc4f291d06c464dacc2a526f8b6ca65&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
 
 
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="../js/convert/config.js"></script>
+<script src="../js/convert/auth.js"></script>
+<script src="../js/convert/kyc-form.js"></script>
 </body></html>
