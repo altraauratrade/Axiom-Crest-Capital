@@ -2,14 +2,30 @@
  * Axiom Crest Capital — Deposits
  * GET  /user/dashboard/feature/payment-methods
  * POST /user/dashboard/newdeposit { amount, payment_method }
- * POST /user/dashboard/savedeposit (multipart: amount, payment_method, proof)
+ * Shell: /user/dashboard + notifications
  */
 (function () {
   'use strict';
 
   var methods = [];
-  var draft = null;
+  var methodsExpanded = false;
 
+  function money(v) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) n = 0;
+    try {
+      return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    } catch (_) {
+      return '$' + n.toFixed(2);
+    }
+  }
+  function escapeHtml(v) {
+    return String(v || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
   function toast(type, text) {
     if (window.Swal) {
       Swal.fire({
@@ -23,31 +39,97 @@
     }
     alert(text);
   }
-
   async function getClient() {
     if (window.api) return window.api;
-    if (typeof window.waitForApi === 'function') return await window.waitForApi(8000);
+    if (typeof window.waitForApi === 'function') return await window.waitForApi(12000);
     return new Promise(function (resolve) {
       window.addEventListener('api-ready', function () { resolve(window.api); }, { once: true });
-      setTimeout(function () { resolve(window.api || null); }, 8000);
+      setTimeout(function () { resolve(window.api || null); }, 12000);
     });
   }
-
-  function findMethod(name) {
-    var n = String(name || '').toLowerCase();
-    for (var i = 0; i < methods.length; i++) {
-      var m = methods[i];
-      if (String(m.name || '').toLowerCase() === n) return m;
-      if (String(m.symbol || '').toLowerCase() === n) return m;
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+  function applyShellUser(user) {
+    if (!user) return;
+    var bal = user.account_bal != null ? user.account_bal : user.balance;
+    var balStr = money(bal);
+    setText('axiom-nav-balance', balStr);
+    setText('axiom-side-balance', balStr);
+    setText('axiom-mobile-balance', balStr);
+    var name = String(user.name || user.username || 'Trader').trim();
+    var initial = (name.charAt(0) || 'T').toUpperCase();
+    document.querySelectorAll('.axiom-profile-name').forEach(function (el) {
+      el.textContent = name;
+    });
+    setText('axiom-side-name', name);
+    setText('axiom-dropdown-name', name);
+    setText('axiom-nav-avatar', initial);
+    setText('axiom-side-avatar', initial);
+  }
+  function updateNotifBadge(count) {
+    var n = Number(count) || 0;
+    var badge = document.getElementById('axiom-notif-badge');
+    if (!badge) return;
+    if (n > 0) {
+      badge.style.display = '';
+      badge.textContent = String(n > 99 ? '99+' : n);
+    } else {
+      badge.style.display = 'none';
+      badge.textContent = '0';
     }
-    return null;
+  }
+  function renderNotifications(list) {
+    var container = document.getElementById('axiom-notif-list');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!list || !list.length) {
+      container.innerHTML = '<div class="px-4 py-6 text-center text-sm text-gray-500">No notifications yet</div>';
+      return;
+    }
+    list.forEach(function (n) {
+      var a = document.createElement('a');
+      a.href = n.action_url || n.url || '#';
+      if (/apexassetshereroi|legend-capital/i.test(a.href)) a.href = '#';
+      a.className = 'block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 border-b border-gray-100 dark:border-gray-700/50 ' + (n.read || n.read_at ? 'opacity-70' : '');
+      a.innerHTML =
+        '<div class="text-sm font-medium text-gray-900 dark:text-white">' +
+        escapeHtml(n.title || 'Notification') +
+        '</div><div class="text-xs text-gray-500 mt-0.5">' +
+        escapeHtml(n.message || n.body || '') +
+        '</div>';
+      container.appendChild(a);
+    });
+  }
+  async function loadShell(client) {
+    try {
+      var res = await client.get('/user/dashboard');
+      var body = res.data || {};
+      applyShellUser(body.user || {});
+      try {
+        localStorage.setItem('user', JSON.stringify(body.user || {}));
+      } catch (_) {}
+      updateNotifBadge(body.unreadCount || 0);
+    } catch (e) {
+      try {
+        var cached = JSON.parse(localStorage.getItem('user') || 'null');
+        if (cached) applyShellUser(cached);
+      } catch (_) {}
+    }
+    try {
+      var nres = await client.get('/user/dashboard/notifications', { params: { limit: 20 } });
+      var nbody = nres.data || {};
+      updateNotifBadge(nbody.unreadCount != null ? nbody.unreadCount : 0);
+      renderNotifications(nbody.notifications || nbody.data || []);
+    } catch (_) {
+      updateNotifBadge(0);
+      renderNotifications([]);
+    }
   }
 
   function fillMethodSelect() {
-    var sel = document.getElementById('axiom-deposit-method');
-    if (!sel) {
-      sel = document.querySelector('select[name="payment_method"]');
-    }
+    var sel = document.getElementById('axiom-deposit-method') || document.querySelector('select[name="payment_method"]');
     if (!sel) return;
     if (!methods.length) {
       sel.innerHTML = '<option value="">No payment methods available</option>';
@@ -58,145 +140,136 @@
       methods
         .map(function (m) {
           var val = m.name || m.symbol || '';
-          return (
-            '<option value="' +
-            String(val).replace(/"/g, '&quot;') +
-            '">' +
-            String(val) +
-            (m.network ? ' (' + m.network + ')' : '') +
-            '</option>'
-          );
+          return '<option value="' + escapeHtml(val) + '">' + escapeHtml(val) + (m.symbol && m.symbol !== val ? ' (' + escapeHtml(m.symbol) + ')' : '') + '</option>';
         })
         .join('');
   }
 
-  function showStep2(amount, methodName) {
-    draft = { amount: amount, method: methodName };
-    var panel = document.getElementById('axiom-deposit-step2');
-    var info = document.getElementById('axiom-deposit-method-info');
-    if (!panel) return;
-    panel.classList.remove('hidden');
-    var m = findMethod(methodName);
-    var lines = [];
-    lines.push('<div><strong>Amount:</strong> $' + Number(amount).toFixed(2) + '</div>');
-    lines.push('<div><strong>Method:</strong> ' + String(methodName) + '</div>');
-    if (m) {
-      if (m.address) {
-        lines.push(
-          '<div class="mt-2"><strong>Pay to address:</strong><br><code class="break-all text-blue-600 dark:text-blue-400">' +
-            String(m.address) +
-            '</code></div>'
+  function renderMethodsList() {
+    var el = document.getElementById('axiom-deposit-methods-list');
+    var moreBtn = document.getElementById('axiom-deposit-methods-more');
+    if (!el) return;
+    if (!methods.length) {
+      el.innerHTML = '<div class="text-sm text-gray-500 p-3">No active payment methods. Admin can add them.</div>';
+      if (moreBtn) moreBtn.style.display = 'none';
+      return;
+    }
+    var show = methodsExpanded ? methods : methods.slice(0, 4);
+    el.innerHTML = show
+      .map(function (m) {
+        var name = m.name || m.symbol || 'Method';
+        return (
+          '<button type="button" class="axiom-pick-method w-full flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:ring-2 hover:ring-blue-500 transition text-left" data-method="' +
+          escapeHtml(name) +
+          '">' +
+          (m.logo_url
+            ? '<img src="' + escapeHtml(m.logo_url) + '" class="w-6 h-6 rounded object-cover" alt="">'
+            : '<span class="w-6 h-6 rounded bg-blue-600 text-white text-xs flex items-center justify-center">' +
+              escapeHtml(String(name).charAt(0)) +
+              '</span>') +
+          '<span class="text-sm text-gray-700 dark:text-gray-300 font-medium">' +
+          escapeHtml(name) +
+          '</span></button>'
         );
-      }
-      if (m.network || (m.networks && m.networks.length)) {
-        lines.push(
-          '<div><strong>Network:</strong> ' +
-            String(m.network || (m.networks || []).join(', ')) +
-            '</div>'
-        );
-      }
-      if (m.qr_image_url) {
-        lines.push(
-          '<div class="mt-3"><img src="' +
-            String(m.qr_image_url) +
-            '" alt="QR" class="max-w-[200px] rounded-lg border border-gray-200"></div>'
-        );
+      })
+      .join('');
+    el.querySelectorAll('.axiom-pick-method').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sel = document.getElementById('axiom-deposit-method') || document.querySelector('select[name="payment_method"]');
+        if (sel) {
+          sel.value = btn.getAttribute('data-method');
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    });
+    if (moreBtn) {
+      if (methods.length > 4) {
+        moreBtn.style.display = '';
+        moreBtn.textContent = methodsExpanded ? 'Show fewer methods' : 'Show more methods (' + (methods.length - 4) + ' more)';
+      } else {
+        moreBtn.style.display = 'none';
       }
     }
-    if (info) info.innerHTML = lines.join('');
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function bindQuickAmounts() {
+    document.querySelectorAll('.axiom-deposit-quick, [data-axiom-quick]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var raw = btn.getAttribute('data-axiom-quick') || btn.textContent || '';
+        var n = Number(String(raw).replace(/[^0-9.]/g, ''));
+        var input = document.getElementById('axiom-deposit-amount') || document.getElementById('amount') || document.querySelector('input[name="amount"]');
+        if (input && Number.isFinite(n)) {
+          input.value = String(n);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+    });
+    // also bind plain buttons that only contain $100 style text
+    document.querySelectorAll('button, a').forEach(function (el) {
+      var t = String(el.textContent || '').trim();
+      if (/^\$\s*[\d,]+$/.test(t) && !el.getAttribute('data-axiom-quick')) {
+        el.addEventListener('click', function (ev) {
+          if (el.closest('form') && el.type === 'submit') return;
+          var n = Number(t.replace(/[^0-9.]/g, ''));
+          var input = document.getElementById('axiom-deposit-amount') || document.getElementById('amount') || document.querySelector('input[name="amount"]');
+          if (input && Number.isFinite(n) && n > 0) {
+            ev.preventDefault();
+            input.value = String(n);
+          }
+        });
+      }
+    });
   }
 
   async function startDeposit(e) {
-    if (e) e.preventDefault();
-    var form = document.getElementById('axiom-deposit-form') || document.querySelector('form[data-axiom="deposit"]');
-    var methodEl =
-      document.getElementById('axiom-deposit-method') ||
-      (form && form.querySelector('[name="payment_method"]'));
-    var amountEl =
-      document.getElementById('axiom-deposit-amount') ||
-      (form && form.querySelector('[name="amount"]'));
-    var method = methodEl ? String(methodEl.value || '').trim() : '';
-    var amount = amountEl ? Number(amountEl.value) : 0;
-    if (!method) return toast('error', 'Select a payment method');
-    if (!(amount >= 10)) return toast('error', 'Minimum deposit is 10');
-
+    e.preventDefault();
+    var form = e.target;
+    var fd = new FormData(form);
+    var amount = Number(fd.get('amount') || (document.getElementById('amount') && document.getElementById('amount').value));
+    var method = String(fd.get('payment_method') || '').trim();
+    if (!method) {
+      toast('error', 'Select a payment method');
+      return;
+    }
+    if (!Number.isFinite(amount) || amount < 10) {
+      toast('error', 'Enter a valid amount (minimum 10)');
+      return;
+    }
+    var btn = form.querySelector('button[type="submit"]');
+    var prev = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Processing…';
+    }
     try {
       var client = await getClient();
-      if (!client) throw new Error('API not ready');
+      if (!client) throw new Error('API client not ready');
       var res = await client.post('/user/dashboard/newdeposit', {
         amount: amount,
-        payment_method: method,
-        method: method
+        payment_method: method
       });
       var body = res.data || {};
-      if (body.success === false) return toast('error', body.message || 'Could not start deposit');
-      showStep2(body.amount || amount, body.method || method);
-      toast('success', 'Deposit started — send funds and upload proof');
+      if (!body.success) {
+        toast('error', body.message || body.error || 'Could not start deposit');
+        return;
+      }
+      try {
+        sessionStorage.setItem(
+          'depositDraft',
+          JSON.stringify({ amount: body.amount || amount, method: body.method || method, createdAt: Date.now() })
+        );
+      } catch (_) {}
+      toast('success', 'Continue to payment');
+      window.setTimeout(function () {
+        window.location.href = './payment.html';
+      }, 400);
     } catch (err) {
       var data = (err && err.response && err.response.data) || {};
       toast('error', data.message || data.error || err.message || 'Deposit failed');
-    }
-  }
-
-  async function submitProof() {
-    if (!draft) return toast('error', 'Start a deposit first');
-    var fileInput = document.getElementById('axiom-deposit-proof');
-    var file = fileInput && fileInput.files && fileInput.files[0];
-    if (!file) return toast('error', 'Upload payment proof');
-
-    var msg = document.getElementById('axiom-deposit-msg');
-    var btn = document.getElementById('axiom-deposit-submit-proof');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Submitting…';
-    }
-    if (msg) {
-      msg.textContent = '';
-      msg.className = 'mt-3 text-sm';
-    }
-
-    try {
-      var client = await getClient();
-      if (!client) throw new Error('API not ready');
-      var fd = new FormData();
-      fd.append('amount', String(draft.amount));
-      fd.append('payment_method', draft.method);
-      fd.append('paymethd_method', draft.method);
-      fd.append('proof', file);
-
-      var res = await client.post('/user/dashboard/savedeposit', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      var body = res.data || {};
-      if (body.success === false) {
-        if (msg) {
-          msg.textContent = body.message || 'Submit failed';
-          msg.className = 'mt-3 text-sm text-red-500';
-        }
-        toast('error', body.message || 'Submit failed');
-        return;
-      }
-      if (msg) {
-        msg.textContent = body.message || 'Deposit submitted for review';
-        msg.className = 'mt-3 text-sm text-green-500';
-      }
-      toast('success', body.message || 'Deposit submitted for review');
-      setTimeout(function () {
-        window.location.href = './accounthistory.html';
-      }, 1200);
-    } catch (err) {
-      var data = (err && err.response && err.response.data) || {};
-      var t = data.message || data.error || err.message || 'Submit failed';
-      if (msg) {
-        msg.textContent = t;
-        msg.className = 'mt-3 text-sm text-red-500';
-      }
-      toast('error', t);
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Submit Deposit Proof';
+        btn.innerHTML = prev || 'Proceed with Deposit';
       }
     }
   }
@@ -211,25 +284,33 @@
 
     var client = await getClient();
     if (client) {
+      await loadShell(client);
       try {
         var res = await client.get('/user/dashboard/feature/payment-methods');
-        methods = (res.data && res.data.methods) || [];
+        methods = ((res.data && res.data.methods) || []).filter(function (m) {
+          return String(m.status || 'active').toLowerCase() === 'active';
+        });
       } catch (_) {
         methods = [];
       }
     }
     fillMethodSelect();
+    renderMethodsList();
+    bindQuickAmounts();
+
+    var moreBtn = document.getElementById('axiom-deposit-methods-more');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        methodsExpanded = !methodsExpanded;
+        renderMethodsList();
+      });
+    }
 
     var form =
       document.getElementById('axiom-deposit-form') ||
-      document.querySelector('form[action*="newdeposit"]') ||
-      document.querySelector('form[data-axiom="deposit"]');
-    if (form) {
-      form.addEventListener('submit', startDeposit);
-    }
-
-    var proofBtn = document.getElementById('axiom-deposit-submit-proof');
-    if (proofBtn) proofBtn.addEventListener('click', submitProof);
+      document.querySelector('form[data-axiom="deposit"]') ||
+      document.querySelector('form[action*="newdeposit"]');
+    if (form) form.addEventListener('submit', startDeposit);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

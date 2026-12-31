@@ -45,6 +45,116 @@
     alert(text);
   }
 
+
+  function subAmount(s) {
+    return Number(s && (s.invested_amount != null ? s.invested_amount : s.amount != null ? s.amount : s.capital) || 0);
+  }
+
+  function subProfit(s) {
+    return Number(s && (s.profit_earned != null ? s.profit_earned : s.total_profit != null ? s.total_profit : s.profit) || 0);
+  }
+
+  function botNameFromSub(s) {
+    var bot = (s && (s.bot_id || s.bot)) || {};
+    if (typeof bot === 'string') return 'Trading Bot';
+    return bot.name || s.bot_name || 'Trading Bot';
+  }
+
+  function updateBotDashboardStats(subs, accountBal) {
+    var list = Array.isArray(subs) ? subs : [];
+    var active = list.filter(function (s) {
+      return String(s.status || '').toLowerCase() === 'active';
+    });
+    var invested = 0;
+    var profit = 0;
+    var loss = 0;
+    list.forEach(function (s) {
+      invested += subAmount(s);
+      var p = subProfit(s);
+      if (p >= 0) profit += p;
+      else loss += Math.abs(p);
+    });
+    var elI = document.getElementById('axiom-bot-stat-invested');
+    var elB = document.getElementById('axiom-bot-stat-balance');
+    var elP = document.getElementById('axiom-bot-stat-profit');
+    var elL = document.getElementById('axiom-bot-stat-loss');
+    var elA = document.getElementById('axiom-bot-stat-active');
+    if (elI) elI.textContent = money(invested);
+    if (elB) {
+      var bal = accountBal;
+      if (bal == null || !Number.isFinite(Number(bal))) bal = invested + profit - loss;
+      elB.textContent = money(bal);
+    }
+    if (elP) elP.textContent = '+' + money(profit);
+    if (elL) elL.textContent = '-' + money(loss);
+    if (elA) elA.textContent = String(active.length);
+  }
+
+  function renderBotInvestments(subs) {
+    var el = document.getElementById('axiom-bot-investments');
+    if (!el) return;
+    var list = Array.isArray(subs) ? subs : [];
+    if (!list.length) {
+      el.innerHTML =
+        '<div class="text-center py-12">' +
+        '<h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Investments Yet</h3>' +
+        '<p class="text-gray-600 dark:text-gray-400 mb-6">Start your automated trading journey today</p>' +
+        '<a href="./bot-trading.html" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium rounded-2xl">+ Start Investing</a>' +
+        '</div>';
+      var act = document.getElementById('axiom-bot-activity');
+      if (act) act.textContent = 'No trading activity yet';
+      return;
+    }
+    el.innerHTML =
+      '<div class="space-y-4">' +
+      list
+        .map(function (s) {
+          var id = String(s._id || s.id || '');
+          var status = String(s.status || 'active');
+          var profit = subProfit(s);
+          var profitClass = profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400';
+          return (
+            '<div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-sub-id="' +
+            escapeHtml(id) +
+            '">' +
+            '<div class="min-w-0">' +
+            '<div class="font-semibold text-gray-900 dark:text-white text-lg truncate">' +
+            escapeHtml(botNameFromSub(s)) +
+            '</div>' +
+            '<div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Invested ' +
+            escapeHtml(money(subAmount(s))) +
+            ' · P/L <span class="' +
+            profitClass +
+            '">' +
+            escapeHtml(money(profit)) +
+            '</span> · <span class="capitalize">' +
+            escapeHtml(status) +
+            '</span></div>' +
+            '</div>' +
+            (status.toLowerCase() === 'active' && id
+              ? '<button type="button" class="axiom-bot-stop px-4 py-2 rounded-xl text-sm font-medium border border-red-300 text-red-600 hover:bg-red-50 dark:border-red-700 dark:text-red-300">Stop</button>'
+              : '') +
+            '</div>'
+          );
+        })
+        .join('') +
+      '</div>';
+
+    el.querySelectorAll('.axiom-bot-stop').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = btn.closest('[data-sub-id]');
+        if (!card) return;
+        var id = card.getAttribute('data-sub-id');
+        stopBot(id, btn);
+      });
+    });
+
+    var act = document.getElementById('axiom-bot-activity');
+    if (act) {
+      act.textContent = list.length + ' subscription(s)';
+    }
+  }
+
   function renderSubs(subs) {
     var el = document.getElementById('axiom-bots-subscriptions');
     if (!el) return;
@@ -70,7 +180,7 @@
             escapeHtml(bot.name || 'Bot') +
             '</div>' +
             '<div class="text-sm text-gray-500">Invested ' +
-            escapeHtml(money(s.amount || 0)) +
+            escapeHtml(money(s.invested_amount != null ? s.invested_amount : (s.amount || 0))) +
             ' · Profit ' +
             escapeHtml(money(s.profit_earned || 0)) +
             '</div></div>' +
@@ -356,17 +466,33 @@
 
   async function load() {
     var client = await getClient();
-    if (!client) return;
+    if (!client) {
+      console.error('[Axiom bots] API client missing');
+      return;
+    }
     await loadShell(client);
     try {
       var res = await client.get('/user/dashboard/feature/bots');
       var body = res.data || {};
-      renderSubs(body.subscriptions || []);
-      renderBots(body.bots || []);
+      var subs = body.subscriptions || body.subs || [];
+      var bots = body.bots || [];
+      try { renderSubs(subs); } catch (e) { console.warn(e); }
+      try { renderBots(bots); } catch (e) { console.warn(e); }
+      var bal = null;
+      try {
+        var u = JSON.parse(localStorage.getItem('user') || 'null');
+        if (u) bal = u.account_bal != null ? u.account_bal : u.balance;
+      } catch (_) {}
+      try { updateBotDashboardStats(subs, bal); } catch (e) { console.warn(e); }
+      try { renderBotInvestments(subs); } catch (e) { console.warn(e); }
     } catch (err) {
-      console.error(err);
+      console.error('[Axiom bots] load failed', err);
       var el = document.getElementById('axiom-bots-grid');
       if (el) el.innerHTML = '<div class="col-span-full text-center text-red-400 py-10">Could not load bots.</div>';
+      var inv = document.getElementById('axiom-bot-investments');
+      if (inv) {
+        inv.innerHTML = '<div class="text-center py-8 text-red-400">Could not load bot investments. Check login and API.</div>';
+      }
     }
   }
 

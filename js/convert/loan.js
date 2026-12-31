@@ -1,62 +1,218 @@
+/**
+ * Axiom Crest Capital — Loan Application (form UI)
+ * POST /user/dashboard/loans/store
+ *   { amount, duration, facility, income, purpose }
+ * Shell: GET /user/dashboard + notifications
+ * Does NOT fetch or display admin loan plans on this page.
+ */
 (function () {
   'use strict';
-  function money(v){var n=Number(v)||0;try{return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}catch(_){return '$'+n.toFixed(2);}}
-  function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  async function getClient(){if(window.api)return window.api;if(window.waitForApi)return await window.waitForApi(8000);return null;}
-  function toast(type,text){if(window.Swal){Swal.fire({icon:type==='success'?'success':'error',title:type==='success'?'Success':'Error',text:String(text||''),timer:type==='success'?2000:undefined,showConfirmButton:type!=='success'});}else alert(text);}
 
-  function renderPlans(plans){
-    var el=document.getElementById('axiom-loan-plans');if(!el)return;
-    if(!plans||!plans.length){el.innerHTML='<div class="col-span-full text-center text-gray-500 py-6">No loan plans available.</div>';return;}
-    el.innerHTML=plans.map(function(p){
-      var id=String(p._id||p.id);
-      return '<button type="button" class="axiom-pick-plan text-left rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 hover:border-blue-500 transition" data-id="'+esc(id)+'" data-name="'+esc(p.name||'Plan')+'" data-min="'+Number(p.min_amount||0)+'" data-max="'+Number(p.max_amount||0)+'" data-months="'+Number(p.min_duration||12)+'">'+
-        '<div class="font-bold text-gray-900 dark:text-white mb-1">'+esc(p.name||'Plan')+'</div>'+
-        '<div class="text-sm text-gray-500">'+esc(money(p.min_amount))+' – '+esc(money(p.max_amount))+'</div>'+
-        '<div class="text-xs text-gray-400 mt-1">Rate: '+esc(String(p.interest_rate||p.rate||0))+'% · '+esc(String(p.min_duration||1))+'-'+esc(String(p.max_duration||12))+' months</div></button>';
-    }).join('');
-    el.querySelectorAll('.axiom-pick-plan').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        document.getElementById('axiom-loan-plan-id').value=btn.getAttribute('data-id');
-        document.getElementById('axiom-loan-plan-name').textContent=btn.getAttribute('data-name');
-        var min=Number(btn.getAttribute('data-min')||0);
-        var amount=document.getElementById('axiom-loan-amount');
-        if(amount&&!amount.value)amount.value=String(min||1000);
-        var months=document.getElementById('axiom-loan-months');
-        if(months)months.value=btn.getAttribute('data-months')||'12';
+  function money(v) {
+    var n = Number(v) || 0;
+    try {
+      return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    } catch (_) {
+      return '$' + n.toFixed(2);
+    }
+  }
+  function esc(v) {
+    return String(v || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function toast(type, text) {
+    if (window.Swal) {
+      Swal.fire({
+        icon: type === 'success' ? 'success' : 'error',
+        title: type === 'success' ? 'Success' : 'Error',
+        text: String(text || ''),
+        timer: type === 'success' ? 2200 : undefined,
+        showConfirmButton: type !== 'success'
       });
+      return;
+    }
+    alert(text);
+  }
+  async function getClient() {
+    if (window.api) return window.api;
+    if (typeof window.waitForApi === 'function') return await window.waitForApi(12000);
+    return new Promise(function (resolve) {
+      window.addEventListener('api-ready', function () { resolve(window.api); }, { once: true });
+      setTimeout(function () { resolve(window.api || null); }, 12000);
     });
   }
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+  function applyShellUser(user) {
+    if (!user) return;
+    var bal = user.account_bal != null ? user.account_bal : user.balance;
+    var balStr = money(bal);
+    setText('axiom-nav-balance', balStr);
+    setText('axiom-side-balance', balStr);
+    setText('axiom-mobile-balance', balStr);
+    var name = String(user.name || user.username || 'Trader').trim();
+    var initial = (name.charAt(0) || 'T').toUpperCase();
+    document.querySelectorAll('.axiom-profile-name').forEach(function (el) {
+      el.textContent = name;
+    });
+    setText('axiom-side-name', name);
+    setText('axiom-dropdown-name', name);
+    setText('axiom-nav-avatar', initial);
+    setText('axiom-side-avatar', initial);
+  }
+  function updateNotifBadge(count) {
+    var n = Number(count) || 0;
+    var badge = document.getElementById('axiom-notif-badge');
+    if (!badge) return;
+    if (n > 0) {
+      badge.style.display = '';
+      badge.textContent = String(n > 99 ? '99+' : n);
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+  function renderNotifications(list) {
+    var container = document.getElementById('axiom-notif-list');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!list || !list.length) {
+      container.innerHTML = '<div class="px-4 py-6 text-center text-sm text-gray-500">No notifications yet</div>';
+      return;
+    }
+    list.forEach(function (n) {
+      var a = document.createElement('div');
+      a.className = 'px-4 py-3 border-b border-gray-100 dark:border-gray-700 text-sm';
+      a.innerHTML =
+        '<div class="font-medium text-gray-900 dark:text-white">' +
+        esc(n.title || 'Notification') +
+        '</div><div class="text-xs text-gray-500">' +
+        esc(n.message || n.body || '') +
+        '</div>';
+      container.appendChild(a);
+    });
+  }
+  async function loadShell(client) {
+    try {
+      var res = await client.get('/user/dashboard');
+      var body = res.data || {};
+      applyShellUser(body.user || {});
+      updateNotifBadge(body.unreadCount || 0);
+    } catch (_) {}
+    try {
+      var nres = await client.get('/user/dashboard/notifications', { params: { limit: 20 } });
+      var nbody = nres.data || {};
+      updateNotifBadge(nbody.unreadCount != null ? nbody.unreadCount : 0);
+      renderNotifications(nbody.notifications || []);
+    } catch (_) {}
+  }
 
-  async function onSubmit(e){
+  function val(form, name, id) {
+    var el = (id && document.getElementById(id)) || (form && form.querySelector('[name="' + name + '"]'));
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  async function onSubmit(e) {
     e.preventDefault();
-    var planId=(document.getElementById('axiom-loan-plan-id')||{}).value;
-    var amount=Number((document.getElementById('axiom-loan-amount')||{}).value||0);
-    var months=Number((document.getElementById('axiom-loan-months')||{}).value||0);
-    if(!planId)return toast('error','Select a loan plan');
-    if(!(amount>0))return toast('error','Enter a valid amount');
-    try{
-      var client=await getClient();
-      var res=await client.post('/user/dashboard/feature/loans/apply',{plan_id:planId,amount:amount,duration_months:months});
-      var body=res.data||{};
-      if(body.success===false)return toast('error',body.message||'Application failed');
-      toast('success',body.message||'Loan application submitted');
-      setTimeout(function(){location.href='./viewloan.html';},900);
-    }catch(err){
-      var d=(err&&err.response&&err.response.data)||{};
-      toast('error',d.message||err.message||'Failed');
+    var form = e.target;
+    var amount = Number(val(form, 'amount', 'loan-amount'));
+    var duration = val(form, 'duration', 'loan-duration');
+    var facility = val(form, 'facility', 'loan-facility');
+    var income = val(form, 'income', 'loan-income');
+    var purpose = val(form, 'purpose', 'loan-purpose');
+
+    var terms =
+      form.querySelector('[name="terms"]') ||
+      form.querySelector('input[type="checkbox"]');
+    if (terms && !terms.checked) {
+      return toast('error', 'Please accept the terms and conditions');
+    }
+    if (!(amount >= 1000)) return toast('error', 'Minimum loan amount is $1,000');
+    if (!duration) return toast('error', 'Select loan duration');
+    if (!facility) return toast('error', 'Select credit facility type');
+    if (!income) return toast('error', 'Select monthly net income range');
+    if (!purpose || purpose.length < 10) {
+      return toast('error', 'Purpose must be at least 10 characters');
+    }
+
+    var btn =
+      form.querySelector('button[type="submit"]') ||
+      form.querySelector('button[type="button"]');
+    var prev = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Submitting…';
+    }
+
+    try {
+      var client = await getClient();
+      if (!client) throw new Error('API not ready');
+      var res = await client.post('/user/dashboard/loans/store', {
+        amount: amount,
+        duration: Number(duration),
+        duration_months: Number(duration),
+        facility: facility,
+        income: income,
+        monthly_income: income,
+        purpose: purpose
+      });
+      var body = res.data || {};
+      if (body.success === false) {
+        toast('error', body.message || body.error || 'Application failed');
+        return;
+      }
+      toast('success', body.message || 'Application submitted');
+      window.setTimeout(function () {
+        window.location.href = './viewloan.html';
+      }, 900);
+    } catch (err) {
+      var d = (err && err.response && err.response.data) || {};
+      toast('error', d.message || d.error || err.message || 'Failed');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = prev || 'Submit Loan Application';
+      }
     }
   }
 
-  async function init(){
-    try{if(window.requireAuthPage&&!(await window.requireAuthPage()))return;}catch(_){}
-    var client=await getClient();if(!client)return;
-    try{
-      var res=await client.get('/user/dashboard/feature/loan-plans');
-      renderPlans((res.data&&res.data.plans)||[]);
-    }catch(e){console.error(e);}
-    var form=document.getElementById('axiom-loan-form');
-    if(form)form.addEventListener('submit',onSubmit);
+  async function init() {
+    try {
+      if (typeof window.requireAuthPage === 'function') {
+        var ok = await window.requireAuthPage();
+        if (!ok) return;
+      }
+    } catch (_) {}
+
+    var client = await getClient();
+    if (client) await loadShell(client);
+
+    var form =
+      document.getElementById('axiom-loan-native-form') ||
+      document.querySelector('form[data-axiom="loan-apply"]') ||
+      document.querySelector('form[action*="loan"]') ||
+      document.querySelector('form.p-6');
+    if (form) form.addEventListener('submit', onSubmit);
+
+    // Enable submit when terms checked if button starts disabled
+    var terms = form && form.querySelector('input[type="checkbox"]');
+    var submitBtn = form && form.querySelector('button[type="submit"]');
+    if (terms && submitBtn) {
+      var sync = function () {
+        submitBtn.disabled = !terms.checked;
+        if (terms.checked) {
+          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      };
+      terms.addEventListener('change', sync);
+      sync();
+    }
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
